@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infoweb</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cream:#fdf6ee;--clay:#d9a87c;--clay-dark:#b07850;--sage:#8aab8e;
+  --blush:#e8b4b0;--ink:#2a2018;--ink-mid:#5a4a38;--ink-light:#9a8878;
+  --paper:#faf3ea;--paper2:#f2e8d8;
+}
+body { font-family:'Georgia',serif; background:var(--cream); color:var(--ink); min-height:100vh; overflow-x:hidden; }
+
+header { position:relative; padding:5rem 2rem 4rem; text-align:center; background:var(--paper2); overflow:hidden; }
+.bg-blobs { position:absolute; inset:0; pointer-events:none; }
+header h1 { font-size:3rem; font-weight:400; letter-spacing:.06em; color:var(--ink); position:relative; z-index:2; line-height:1.1; }
+.tagline { margin-top:.9rem; font-size:.84rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-light); position:relative; z-index:2; }
+.header-deco { display:flex; justify-content:center; gap:.5rem; margin-top:1.4rem; position:relative; z-index:2; }
+.dot { width:5px; height:5px; border-radius:50%; background:var(--clay); }
+.dot:nth-child(2){background:var(--sage);} .dot:nth-child(3){background:var(--blush);}
+
+.intro-block { max-width:580px; margin:3rem auto 2rem; padding:0 1.5rem; text-align:center; }
+.intro-text { font-size:1rem; line-height:1.95; color:var(--ink-mid); }
+
+.sections { max-width:700px; margin:0 auto; padding:1rem 1.2rem 6rem; display:flex; flex-direction:column; gap:1rem; }
+.section-card { border-radius:14px; overflow:hidden; border:1.5px solid transparent; transition:transform .15s,box-shadow .15s; }
+.section-card:hover { transform:translateY(-1px); box-shadow:0 4px 18px rgba(42,32,24,.07); }
+.section-card.c-clay{background:#fdf0e2;border-color:#e8c8a0;}
+.section-card.c-sage{background:#eef5ee;border-color:#b8d4bc;}
+.section-card.c-blush{background:#fdf0ef;border-color:#e8c0bc;}
+.section-card.c-warm{background:#f8f2e4;border-color:#ddd0b0;}
+
+.section-header-btn { width:100%; background:none; border:none; padding:1.3rem 1.5rem; display:flex; align-items:center; gap:1rem; cursor:pointer; text-align:left; font-family:'Georgia',serif; }
+.section-icon { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.c-clay .section-icon{background:#e8c090;} .c-sage .section-icon{background:#a8cca8;}
+.c-blush .section-icon{background:#e8a8a4;} .c-warm .section-icon{background:#d4c490;}
+.section-title-text { font-size:1rem; color:var(--ink); font-weight:400; flex:1; }
+.section-arrow { font-size:.65rem; color:var(--ink-light); transition:transform .25s; flex-shrink:0; }
+.section-arrow.open { transform:rotate(180deg); }
+.section-body { display:none; padding:1rem 1.5rem 1.6rem; border-top:1px dashed rgba(90,74,56,.2); }
+.section-body.open { display:block; }
+.section-body p { font-size:.93rem; line-height:1.85; color:var(--ink-mid); }
+
+.gift-list { margin-top:1rem; list-style:none; }
+.gift-list li { padding:.55rem 0; border-bottom:1px dashed rgba(90,74,56,.15); font-size:.91rem; color:var(--ink-mid); display:flex; align-items:flex-start; gap:.7rem; }
+.gift-list li::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--clay); flex-shrink:0; margin-top:.55rem; }
+.gift-list li a { color:var(--clay-dark); text-decoration:underline; text-underline-offset:3px; }
+.gift-list li .item-label { flex:1; }
+
+.calendar { margin-top:1rem; }
+.cal-entry { display:flex; align-items:center; gap:1rem; padding:.55rem .9rem; background:rgba(255,255,255,.55); border-radius:8px; margin-bottom:.4rem; font-size:.9rem; }
+.cal-date { color:var(--clay-dark); font-weight:600; min-width:80px; }
+.cal-name { color:var(--ink-mid); flex:1; }
+
+/* edit mode styles */
+.edit-hint { display:none; font-size:.76rem; color:var(--ink-light); margin-top:.3rem; font-style:italic; text-align:center; }
+body.edit-mode .edit-hint { display:block; }
+
+.editable-field { }
+body.edit-mode .editable-field { cursor:text; outline:1.5px dashed var(--clay); border-radius:2px; padding:1px 3px; }
+body.edit-mode .editable-field:focus { outline:2px solid var(--clay-dark); background:rgba(255,255,255,.6); }
+
+.btn-add { background:transparent; color:var(--ink-light); border:1px dashed var(--ink-light); font-size:.8rem; padding:.3rem .8rem; border-radius:20px; cursor:pointer; margin-top:.8rem; font-family:'Georgia',serif; display:none; }
+body.edit-mode .btn-add { display:inline-block; }
+
+.del-btn { background:none; border:none; color:var(--ink-light); cursor:pointer; font-size:.78rem; padding:0 .2rem; display:none; margin-left:auto; flex-shrink:0; }
+body.edit-mode .del-btn { display:inline-block; }
+
+.edit-bar { display:none; position:fixed; bottom:0; left:0; right:0; background:var(--ink); color:var(--cream); padding:.75rem 1.5rem; z-index:100; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+body.edit-mode .edit-bar { display:flex; }
+.edit-bar span { font-size:.83rem; color:var(--ink-light); }
+.btn { padding:.4rem 1rem; border-radius:20px; border:none; cursor:pointer; font-size:.82rem; font-family:'Georgia',serif; }
+.btn-save { background:var(--clay); color:#fff; }
+.btn-exit { background:transparent; color:var(--ink-light); border:1px solid #444; }
+
+.modal-overlay { position:fixed; inset:0; background:rgba(42,32,24,.5); display:none; align-items:center; justify-content:center; z-index:200; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--paper); border-radius:14px; padding:2rem; max-width:300px; width:90%; text-align:center; }
+.modal h2 { font-size:.98rem; font-weight:400; color:var(--ink); margin-bottom:1rem; }
+.modal input { width:100%; padding:.6rem .8rem; border:1px solid #d4c4a8; border-radius:8px; font-size:.95rem; margin-bottom:.75rem; background:#fff; color:var(--ink); font-family:'Georgia',serif; }
+.modal input:focus { outline:none; border-color:var(--clay); }
+.modal-btns { display:flex; gap:.5rem; justify-content:center; }
+.btn-primary { background:var(--clay); color:#fff; }
+.btn-cancel { background:var(--paper2); color:var(--ink-mid); }
+.pw-error { color:#a03030; font-size:.8rem; margin-top:-.3rem; margin-bottom:.5rem; display:none; }
+
+footer { text-align:center; padding:2rem; font-size:.82rem; color:var(--ink-light); letter-spacing:.08em; }
+.edit-trigger-btn { display:block; margin:0 auto 1.5rem; background:transparent; border:1px dashed var(--ink-light); color:var(--ink-light); font-family:'Georgia',serif; font-size:.78rem; letter-spacing:.08em; padding:.4rem 1.1rem; border-radius:20px; cursor:pointer; }
+.edit-trigger-btn:hover { border-color:var(--clay); color:var(--clay); }
+.save-status { font-size:.78rem; color:var(--ink-light); margin-right:.5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="bg-blobs" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <ellipse cx="120" cy="80" rx="140" ry="110" fill="#e8c8a0" opacity=".38"/>
+    <ellipse cx="680" cy="60" rx="100" ry="85" fill="#b8d4bc" opacity=".35"/>
+    <ellipse cx="400" cy="280" rx="180" ry="90" fill="#e8b4b0" opacity=".28"/>
+    <ellipse cx="750" cy="230" rx="90" ry="70" fill="#e8c8a0" opacity=".25"/>
+    <ellipse cx="60" cy="260" rx="80" ry="60" fill="#b8d4bc" opacity=".22"/>
+    <circle cx="340" cy="40" r="18" fill="#e8b4b0" opacity=".4"/>
+    <circle cx="520" cy="150" r="10" fill="#8aab8e" opacity=".3"/>
+    <circle cx="200" cy="190" r="14" fill="#d9a87c" opacity=".3"/>
+    <circle cx="620" cy="260" r="8" fill="#e8b4b0" opacity=".35"/>
+    <path d="M460 60 Q480 30 500 60 Q480 85 460 60Z" fill="#8aab8e" opacity=".35"/>
+    <path d="M160 130 Q175 105 190 130 Q175 150 160 130Z" fill="#d9a87c" opacity=".3"/>
+    <path d="M600 100 Q615 78 630 100 Q615 118 600 100Z" fill="#e8b4b0" opacity=".32"/>
+    <path d="M280 310 Q400 240 520 310" stroke="#d9a87c" stroke-width="1.5" fill="none" opacity=".35"/>
+  </svg>
+  <h1><span class="editable-field" id="site-title">INFOWEB</span></h1>
+  <p class="tagline"><span class="editable-field" id="site-subtitle">pro naše blízké &amp; kohokoliv, kdo s námi chce být v kontaktu</span></p>
+  <div class="header-deco">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</header>
+
+<div class="intro-block">
+  <p class="intro-text"><span class="editable-field" id="intro-text">Období porodu a šestinedělí je intenzivní a náročný. A protože existuje AI a mě baví si s ní hrát, tak jsem si vytvořila tuhle webovku, kam mohu házet veškeré info, které bych ráda sdílela, ale předpokládám, že na to nebudu mít energii. Tak tady!</span></p>
+  <span class="edit-hint">klikni na text pro úpravu</span>
+</div>
+
+<div class="sections">
+
+  <!-- BABYSHOWER -->
+  <div class="section-card c-clay">
+    <button class="section-header-btn" onclick="toggleSection('s1')">
+      <div class="section-icon">🎁</div>
+      <span class="section-title-text"><span class="editable-field" id="s1-title">Babyshower – dary, co doceníme</span></span>
+      <span class="section-arrow" id="s1-arrow">▼</span>
+    </button>
+    <div class="section-body" id="s1">
+      <p><span class="editable-field" id="s1-intro">Lidé si často Babyshower spojují s nošením dárků, což nemá být konceptem téhle akce. Pokud byste ale přesto něco chtěli přinést, níže najdete pár věcí, které u nás určitě najdou využití.</span></p>
+      <span class="edit-hint">klikni na text pro úpravu</span>
+      <ul class="gift-list" id="gift-list">
+        <li><span class="item-label editable-field">JÍDLOOO! To udělá vždycky všem radost – ať už uvařenej oběd v krabičce (vege), vanička ovoce (jahody, hrozno, maliny..), nebo dobrá čokoláda/zmrzlina!</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.drmax.cz/monperi-detske-vlhcene-ubrousky-20ks" target="_blank">VLHČENÉ UBROUSKY</a>, také nekonečno!</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.alza.cz/nutridrink-protein-vanilka-por-sol-4-200-ml-d12473314.htm" target="_blank">NUTRIDRINKY</a> – inspo na Alza.cz</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.drmax.cz/kolorky-day-jedn-eko-plenky-s-3-6kg-25ks-dest-duhy" target="_blank">PLENKY</a>, nekonečno plenek!</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.notino.cz/walmark/pupalka-dvouleta-500mg-s-vitaminem-e-doplnek-stravy-pro-podporu-hormonalni-rovnovahy-a-pro-krasnou-plet/p-16115367/" target="_blank">PUPALKOVÉ TABLETY</a> (Notino)</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.benu.cz/domotherm-rapid-10s-teplomer-lekarsky-digitalni" target="_blank">TEPLOMĚR</a> – inspo na Benu.cz</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.gagapleny.cz/prebalovaci-podlozky" target="_blank">PŘEBALOVACÍ PODLOŽKY</a></span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.drmax.cz/canpol-babies-celokovove-nuzky-s-kulatou-spickou" target="_blank">DĚTSKÉ NŮŽKY NA NEHTY</a> (Canpol Babies)</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.drmax.cz/gama-nosni-odsavacka-s-nastavcem-na-vysavac-1-ks" target="_blank">ODSÁVAČKA</a> (Gama, drmax.cz)</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.notino.cz/canpol-babies/intimate-shower-intimni-sprska/p-16283465/" target="_blank">INTIMNÍ SPRŠKA</a> (Canpol Babies)</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label"><a href="https://www.alza.cz/lunesto-led-lampicka-na-cteni-bez-modre-slozky-s-clip-onem-cerna-d13190350.htm" target="_blank">MINILAMPIČKA S KLIPEM</a> – Lunesto (Alza)</span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+        <li><span class="item-label">💰 DRAŽŠÍ (složit ve více lidech): <a href="https://www.kocarky.cz/inglesina-skladaci-zidlicka-ke-stolu-fast-charcoal-grey" target="_blank">Inglesina skládací židlička ke stolu</a></span><button class="del-btn" onclick="delItem(this)">✕</button></li>
+      </ul>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">
+        <button class="btn-add" onclick="addGift()">+ přidat položku</button>
+        <button class="btn-add" onclick="addGiftLink()">+ přidat odkaz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FNKV -->
+  <div class="section-card c-sage">
+    <button class="section-header-btn" onclick="toggleSection('s2')">
+      <div class="section-icon">🏥</div>
+      <span class="section-title-text"><span class="editable-field" id="s2-title">Rodím ve FNKV – navštívíš mě?</span></span>
+      <span class="section-arrow" id="s2-arrow">▼</span>
+    </button>
+    <div class="section-body" id="s2">
+      <p><span class="editable-field" id="s2-intro">Plánuju rodit 30. 5. ve Fakultní nemocnici Královské Vinohrady. Hned jak to bude aktuální, vypíšu sem data a časy, kdy si budeme přát přítomnost a návštěvu vás – našich nejmilejších!</span></p>
+      <span class="edit-hint">klikni na text pro úpravu</span>
+      <div class="calendar" id="cal2"></div>
+      <p style="font-size:.85rem;color:var(--ink-light);font-style:italic;margin-top:.75rem;" id="cal2-empty"></p>
+      <button class="btn-add" onclick="addVisit('cal2','cal2-empty')">+ přidat návštěvu</button>
+    </div>
+  </div>
+
+  <!-- ŠESTINEDĚLÍ -->
+  <div class="section-card c-blush">
+    <button class="section-header-btn" onclick="toggleSection('s3')">
+      <div class="section-icon">🌿</div>
+      <span class="section-title-text"><span class="editable-field" id="s3-title">Návštěvy v šestinedělí</span></span>
+      <span class="section-arrow" id="s3-arrow">▼</span>
+    </button>
+    <div class="section-body" id="s3">
+      <p><span class="editable-field" id="s3-intro">Šestinedělí je pro někoho čas, kdy chce být sám a v klidu... ale jak se znám, já budu potřebovat mít své blízké blízko. Každopádně, dám vědět! :)</span></p>
+      <span class="edit-hint">klikni na text pro úpravu</span>
+      <div class="calendar" id="cal3"></div>
+      <p style="font-size:.85rem;color:var(--ink-light);font-style:italic;margin-top:.75rem;" id="cal3-empty"></p>
+      <button class="btn-add" onclick="addVisit('cal3','cal3-empty')">+ přidat návštěvu</button>
+    </div>
+  </div>
+
+  <!-- KÁMOŠENÍ -->
+  <div class="section-card c-warm">
+    <button class="section-header-btn" onclick="toggleSection('s4')">
+      <div class="section-icon">☀️</div>
+      <span class="section-title-text"><span class="editable-field" id="s4-title">Máte dítko? Pojďme se kámošit!</span></span>
+      <span class="section-arrow" id="s4-arrow">▼</span>
+    </button>
+    <div class="section-body" id="s4">
+      <p><span class="editable-field" id="s4-text">Období rodičovství může být dost izolující, a proto nám dává smysl obklopit se lidmi v podobné životní fázi. Máte podobně staré dítě / děti a chcete být součástí party? Napište mi a přidám vás do WA skupinky. Společné výlety, sdílení zkušeností, výpomoc s hlídáním nebo předávání oblečků ... uvidíme co z toho vznikne. Čím víc nás bude, tím líp!</span></p>
+      <span class="edit-hint">klikni na text pro úpravu</span>
+    </div>
+  </div>
+
+</div>
+
+<button class="edit-trigger-btn" onclick="showPasswordModal()">✎ upravit stránku</button>
+
+<footer>
+  <span class="editable-field" id="footer-text">s láskou</span>
+</footer>
+
+<!-- password modal -->
+<div class="modal-overlay" id="pw-modal">
+  <div class="modal">
+    <h2>upravit stránku</h2>
+    <input type="password" id="pw-input" placeholder="heslo" onkeydown="if(event.key==='Enter')checkPw()" />
+    <div class="pw-error" id="pw-error">špatné heslo</div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="checkPw()">vstoupit</button>
+      <button class="btn btn-cancel" onclick="hideModal()">zrušit</button>
+    </div>
+  </div>
+</div>
+
+<div class="edit-bar">
+  <span>✎ režim úprav — klikni na libovolný text</span>
+  <div style="display:flex;align-items:center;gap:.5rem;">
+    <span class="save-status" id="save-status"></span>
+    <button class="btn btn-save" onclick="saveAll()">uložit</button>
+    <button class="btn btn-exit" onclick="exitEdit()">ukončit</button>
+  </div>
+</div>
+
+<script>
+const PW = "William";
+const STORAGE_KEY = "nela_site_v6";
+
+// ── section toggle ──
+function toggleSection(id) {
+  const body = document.getElementById(id);
+  const arrow = document.getElementById(id+'-arrow');
+  const isOpen = body.classList.contains('open');
+  if (isOpen) {
+    body.classList.remove('open');
+    body.style.display = 'none';
+    arrow.classList.remove('open');
+  } else {
+    body.classList.add('open');
+    body.style.display = 'block';
+    arrow.classList.add('open');
+  }
+}
+
+// ── password modal ──
+function showPasswordModal() {
+  document.getElementById('pw-modal').classList.add('show');
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-error').style.display = 'none';
+  setTimeout(() => document.getElementById('pw-input').focus(), 100);
+}
+function hideModal() { document.getElementById('pw-modal').classList.remove('show'); }
+function checkPw() {
+  if (document.getElementById('pw-input').value === PW) {
+    hideModal(); enterEdit();
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+  }
+}
+
+// ── edit mode: make .editable-field elements contenteditable ──
+function enterEdit() {
+  document.body.classList.add('edit-mode');
+  document.querySelectorAll('.editable-field').forEach(el => {
+    el.contentEditable = 'true';
+  });
+  // open all sections
+  ['s1','s2','s3','s4'].forEach(id => {
+    const b = document.getElementById(id);
+    b.classList.add('open'); b.style.display = 'block';
+    document.getElementById(id+'-arrow').classList.add('open');
+  });
+}
+function exitEdit() {
+  document.body.classList.remove('edit-mode');
+  document.querySelectorAll('.editable-field').forEach(el => {
+    el.contentEditable = 'false';
+  });
+}
+
+// ── save / load ──
+async function saveAll() {
+  const status = document.getElementById('save-status');
+  status.textContent = 'ukládám…';
+  const data = {};
+
+  // save all editable-field elements by id
+  document.querySelectorAll('.editable-field[id]').forEach(el => {
+    data[el.id] = el.innerHTML;
+  });
+
+  // save gift list and calendars
+  data['__gift-list'] = document.getElementById('gift-list').innerHTML;
+  data['__cal2'] = document.getElementById('cal2').innerHTML;
+  data['__cal3'] = document.getElementById('cal3').innerHTML;
+
+  try {
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(data), true);
+    if (result) {
+      status.textContent = 'uloženo ✓';
+      setTimeout(() => status.textContent = '', 3000);
+    } else {
+      status.textContent = 'chyba uložení';
+    }
+  } catch(e) {
+    status.textContent = 'chyba: ' + e.message;
+    console.error(e);
+  }
+}
+
+async function loadAll() {
+  try {
+    const result = await window.storage.get(STORAGE_KEY, true);
+    if (!result) return;
+    const data = JSON.parse(result.value);
+    Object.keys(data).forEach(key => {
+      if (key.startsWith('__')) {
+        // special containers
+        const elId = key.replace('__','');
+        const el = document.getElementById(elId);
+        if (el) el.innerHTML = data[key];
+      } else {
+        const el = document.getElementById(key);
+        if (el) el.innerHTML = data[key];
+      }
+    });
+  } catch(e) {
+    console.log('No saved data yet:', e);
+  }
+}
+
+// ── gift list helpers ──
+function addGift() {
+  const list = document.getElementById('gift-list');
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="item-label editable-field" contenteditable="true">nová položka</span><button class="del-btn" onclick="delItem(this)" style="display:inline-block">✕</button>';
+  list.appendChild(li);
+  li.querySelector('.item-label').focus();
+}
+function addGiftLink() {
+  const url = prompt('Vlož URL odkazu:');
+  if (!url) return;
+  const label = prompt('Jak se má odkaz jmenovat?', 'odkaz');
+  if (!label) return;
+  const list = document.getElementById('gift-list');
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="item-label"><a href="${url}" target="_blank" style="color:var(--clay-dark);text-decoration:underline;text-underline-offset:3px;">${label}</a></span><button class="del-btn" onclick="delItem(this)" style="display:inline-block">✕</button>`;
+  list.appendChild(li);
+}
+function delItem(btn) { btn.closest('li').remove(); }
+
+// ── visit calendar helpers ──
+function addVisit(calId, emptyId) {
+  const cal = document.getElementById(calId);
+  const empty = document.getElementById(emptyId);
+  if (empty) empty.textContent = '';
+  const entry = document.createElement('div');
+  entry.className = 'cal-entry';
+  entry.innerHTML = '<span class="cal-date editable-field" contenteditable="true">DD. MM.</span><span class="cal-name editable-field" contenteditable="true">jméno / poznámka</span><button class="del-btn" onclick="this.closest(\'.cal-entry\').remove()" style="display:inline-block">✕</button>';
+  cal.appendChild(entry);
+  entry.querySelector('.cal-date').focus();
+}
+
+// ── init ──
+loadAll();
+</script>
+</body>
+</html>
