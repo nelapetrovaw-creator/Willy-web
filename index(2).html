@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFOWEB</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f5efe7;
+      --paper: #f8f3ee;
+      --text: #4d4036;
+      --muted: #8f7f72;
+      --line: #dbcbbc;
+      --pink-bg: #f6e8e8;
+      --pink-border: #e0bcbc;
+      --green-bg: #e7f0e8;
+      --green-border: #b8d0ba;
+      --yellow-bg: #f5efdc;
+      --yellow-border: #d9c79d;
+      --orange-bg: #f7eadf;
+      --orange-border: #dfbf96;
+      --shadow: 0 10px 30px rgba(115, 90, 70, 0.06);
+      --radius-xl: 18px;
+      --container: 860px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Nunito", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    img { max-width: 100%; display: block; border-radius: 14px; }
+    a { color: #9b6b42; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .container { width: min(var(--container), calc(100% - 32px)); margin: 0 auto; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 290px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 56px 20px 44px;
+      background:
+        radial-gradient(circle at 12% 22%, #ead8b9 0, #ead8b9 10%, transparent 11%),
+        radial-gradient(circle at 86% 18%, #dfe7d6 0, #dfe7d6 13%, transparent 14%),
+        radial-gradient(circle at 76% 72%, #d7e5d3 0, #d7e5d3 2%, transparent 3%),
+        radial-gradient(circle at 60% 22%, #e8c8c0 0, #e8c8c0 2.2%, transparent 2.4%),
+        radial-gradient(circle at 22% 62%, #e9c9a7 0, #e9c9a7 2.2%, transparent 2.4%),
+        radial-gradient(circle at 64% 34%, #cad9c2 0, #cad9c2 2.2%, transparent 2.4%),
+        #efe7d7;
+      border-bottom: 1px solid #eadfce;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(3rem, 7vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+      color: #2f241f;
+    }
+
+    .tagline {
+      margin: 0;
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #9c8c7d;
+    }
+
+    .dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #d5b48c; }
+    .dot:nth-child(2) { background: #9db58f; }
+    .dot:nth-child(3) { background: #d7aca7; }
+
+    .intro { text-align: center; padding: 44px 0 22px; }
+    .intro p {
+      max-width: 700px;
+      margin: 0 auto;
+      font-size: 1.15rem;
+      color: #5b4c41;
+    }
+
+    .sections { padding: 8px 0 64px; }
+    .accordion { display: grid; gap: 18px; }
+
+    .item {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .item.pink { background: var(--pink-bg); border-color: var(--pink-border); }
+    .item.green { background: var(--green-bg); border-color: var(--green-border); }
+    .item.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); }
+    .item.orange { background: var(--orange-bg); border-color: var(--orange-border); }
+
+    .item-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 20px 18px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .item-title-wrap { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+    .item-icon {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      background: rgba(190, 150, 110, 0.22);
+      color: #8e6b46;
+    }
+
+    .item.green .item-icon { background: rgba(137, 173, 140, 0.25); color: #537357; }
+    .item.pink .item-icon { background: rgba(217, 161, 161, 0.28); color: #9a6666; }
+    .item.yellow .item-icon { background: rgba(210, 186, 114, 0.25); color: #977a2c; }
+    .item.orange .item-icon { background: rgba(219, 169, 118, 0.25); color: #a06d2e; }
+
+    .item-title {
+      margin: 0;
+      font-family: "Open Sans", sans-serif;
+      font-size: clamp(1.5rem, 2vw, 1.9rem);
+      font-weight: 600;
+      color: #43362f;
+    }
+
+    .arrow {
+      font-size: 0.9rem;
+      color: #9d8e7f;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .item.active .arrow { transform: rotate(180deg); }
+    .item-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+    .item.active .item-body { grid-template-rows: 1fr; }
+    .item-body-inner { overflow: hidden; border-top: 1px dashed rgba(130, 106, 85, 0.18); }
+    .item-content { padding: 16px 20px 24px; font-size: 1.02rem; }
+    .item-content p:first-child { margin-top: 0; }
+    .item-content ul { margin: 16px 0 0; padding-left: 18px; }
+    .item-content li + li { margin-top: 6px; }
+    .qr-box { margin-top: 20px; max-width: 420px; }
+
+    @media (max-width: 700px) {
+      .hero { min-height: 230px; padding-top: 42px; padding-bottom: 36px; }
+      .intro { padding-top: 30px; }
+      .intro p { font-size: 1rem; }
+      .item-header, .item-content { padding-left: 16px; padding-right: 16px; }
+      .item-title { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1 class="brand">INFOWEB</h1>
+      <p class="tagline">Pro naše blízké &amp; kohokoliv, kdo s námi chce být v kontaktu</p>
+      <div class="dots" aria-hidden="true">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="container">
+        <p>
+          Období porodu a šestinedělí je intenzivní a náročné. A protože existuje AI a mě baví si s ní hrát,
+          tak jsem si vytvořila tuhle webovku, kam mohu házet veškeré info, které bych ráda sdílela,
+          ale předpokládám, že na to nebudu mít energii. Tak tady!
+        </p>
+      </div>
+    </section>
+
+    <section class="sections">
+      <div class="container">
+        <div class="accordion">
+          <article class="item orange active">
+            <button class="item-header" aria-expanded="true">
+              <div class="item-title-wrap">
+                <div class="item-icon">🎁</div>
+                <h2 class="item-title">Babyshower – dary, co doceníme</h2>
+              </div>
+              <span class="arrow">▲</span>
+            </button>
+            <div class="item-body">
+              <div class="item-body-inner">
+                <div class="item-content">
+                  <p>
+                    Babyshower je často spojována s nošením dárků, což nemá být konceptem téhle akce.
+                    Pokud byste ale přesto něco chtěli přinést, níže najdete pár věcí, které u nás určitě najdou využití.
+                  </p>
+                  <ul>
+                    <li><strong>JÍDLOOO!</strong> To udělá vždycky všem radost – ať už uvařený chálky k obědu (vege), vanička ovoce (jahody, hrozno, maliny..), nebo dobrá čokoláda/zmrzlina!</li>
+                    <li><a href="https://www.drmax.cz/kolorky-day-jedn-eko-plenky-s-3-6kg-25ks-dest-duhy" target="_blank" rel="noopener noreferrer"><strong>PLENKY</strong></a>, nekonečno plenek!</li>
+                    <li><a href="https://www.notino.cz/walmark/pupalka-dvouleta-500mg-s-vitaminem-e-doplnek-stravy-pro-podporu-hormonalni-rovnovahy-a-pro-krasnou-plet/p-16115367/" target="_blank" rel="noopener noreferrer"><strong>PUPALKOVÉ TABLETY</strong></a> (Notino)</li>
+                    <li><a href="https://www.benu.cz/domotherm-rapid-10s-teplomer-lekarsky-digitalni" target="_blank" rel="noopener noreferrer"><strong>TEPLOMĚR</strong></a> – inspo na Benu.cz</li>
+                    <li><a href="https://www.gagapleny.cz/prebalovaci-podlozky" target="_blank" rel="noopener noreferrer"><strong>PŘEBALOVACÍ PODLOŽKY</strong></a></li>
+                    <li><a href="https://www.drmax.cz/canpol-babies-celokovove-nuzky-s-kulatou-spickou" target="_blank" rel="noopener noreferrer"><strong>DĚTSKÉ NŮŽKY NA NEHTY</strong></a> (Canpol Babies)</li>
+                    <li><a href="https://www.drmax.cz/gama-nosni-odsavacka-s-nastavcem-na-vysavac-1-ks" target="_blank" rel="noopener noreferrer"><strong>ODSÁVAČKA</strong></a> (Gama, drmax.cz)</li>
+                    <li><a href="https://www.notino.cz/canpol-babies/intimate-shower-intimni-sprska/p-16283465/" target="_blank" rel="noopener noreferrer"><strong>INTIMNÍ SPRŠKA</strong></a> (Canpol Babies)</li>
+                    <li><a href="https://www.alza.cz/lunesto-led-lampicka-na-cteni-bez-modre-slozky-s-clip-onem-cerna-d13190350.htm" target="_blank" rel="noopener noreferrer"><strong>MINILAMPIČKA S KLIPEM</strong></a> – Lunesto (Alza)</li>
+                    <li><a href="https://www.drmax.cz/monperi-detske-vlhcene-ubrousky-20ks" target="_blank" rel="noopener noreferrer"><strong>VLHČENÉ UBROUSKY</strong></a>, také nekonečno!</li>
+                    <li><a href="https://www.alza.cz/nutridrink-protein-vanilka-por-sol-4-200-ml-d12473314.htm" target="_blank" rel="noopener noreferrer"><strong>NUTRIDRINKY</strong></a> – inspo na Alza.cz</li>
+                    <li><strong>DRAŽŠÍ</strong> (kdybyste se chtěli složit ve více lidech): <a href="https://www.kocarky.cz/inglesina-skladaci-zidlicka-ke-stolu-fast-charcoal-grey" target="_blank" rel="noopener noreferrer">Inglesina skládací židlička ke stolu</a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="item green">
+            <button class="item-header" aria-expanded="false">
+              <div class="item-title-wrap">
+                <div class="item-icon">🏥</div>
+                <h2 class="item-title">Rodím ve FNKV – navštívíš mě?</h2>
+              </div>
+              <span class="arrow">▲</span>
+            </button>
+            <div class="item-body">
+              <div class="item-body-inner">
+                <div class="item-content">
+                  <p>
+                    Plánuji rodit 30. 5. ve Fakultní nemocnici Královské Vinohrady. Hned jak to bude aktuální,
+                    vypíšu sem data a časy, kdy si budeme přát přítomnost a návštěvu vás – našich nejmilejších!
+                  </p>
+                  <p>
+                    Zatím si můžeš otestovat, kolik toho víš o výrobě člověka:
+                    <a href="https://resilient-yeot-965f41.netlify.app/" target="_blank" rel="noopener noreferrer">otevřít odkaz</a>
+                  </p>
+                  <div class="qr-box">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=420x420&data=https://resilient-yeot-965f41.netlify.app/"
+                         alt="QR kód na stránku o výrobě člověka"
+                         width="420"
+                         height="420"
+                         loading="lazy">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="item pink">
+            <button class="item-header" aria-expanded="false">
+              <div class="item-title-wrap">
+                <div class="item-icon">🍃</div>
+                <h2 class="item-title">Návštěvy v šestinedělí</h2>
+              </div>
+              <span class="arrow">▲</span>
+            </button>
+            <div class="item-body">
+              <div class="item-body-inner">
+                <div class="item-content">
+                  <p>
+                    Šestinedělí je pro někoho čas, kdy chce být sám a v klidu... ale jak se znám, já budu potřebovat mít své blízké blízko.
+                    Každopádně dám vědět! :)
+                  </p>
+                  <p>
+                    Zatím si zkus otestovat, jak dobře odhadneš budoucí dynamiku našich questionable parenting decisions:
+                    <a href="https://eclectic-gingersnap-1b622d.netlify.app/" target="_blank" rel="noopener noreferrer">otevřít odkaz</a>
+                  </p>
+                  <div class="qr-box">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=420x420&data=https://eclectic-gingersnap-1b622d.netlify.app/"
+                         alt="QR kód na test rodičovských rozhodnutí"
+                         width="420"
+                         height="420"
+                         loading="lazy">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="item yellow">
+            <button class="item-header" aria-expanded="false">
+              <div class="item-title-wrap">
+                <div class="item-icon">🌼</div>
+                <h2 class="item-title">Máte dítko? Pojďme se kámošit!</h2>
+              </div>
+              <span class="arrow">▲</span>
+            </button>
+            <div class="item-body">
+              <div class="item-body-inner">
+                <div class="item-content">
+                  <p>
+                    Období rodičovství může být dost izolující, a proto nám dává smysl obklopit se lidmi v podobné životní fázi.
+                    Máte podobně staré dítě / děti a chcete být součástí party?
+                  </p>
+                  <p>
+                    Napište mi a přidám vás do WA skupinky. Společné výlety, sdílení zkušeností, výpomoc s hlídáním
+                    nebo předávání oblečků... uvidíme, co z toho vznikne. Čím víc nás bude, tím líp!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const items = document.querySelectorAll('.item');
+    items.forEach(item => {
+      const button = item.querySelector('.item-header');
+      button.addEventListener('click', () => {
+        const isActive = item.classList.contains('active');
+        items.forEach(other => {
+          other.classList.remove('active');
+          other.querySelector('.item-header').setAttribute('aria-expanded', 'false');
+        });
+        if (!isActive) {
+          item.classList.add('active');
+          button.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
